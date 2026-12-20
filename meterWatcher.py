@@ -1,6 +1,26 @@
 '''
 Use pyInstaller to make into a sharable exe:
    pyinstaller meterWatcher.py
+   
+   Copy the meterWatcher folder from dist to the computer where you want to run,
+    and run the meterWatcher.exe file in that folder. The other contents 
+    of the folder carry the dependencies needed to run the program.
+
+To make it packagable for pyInstaller, the driver code for playwright and chromium must be in site-packages, as
+it would be when installed by pip. I cloned the meterWatcher conda environemnt, uninstalled the playwright package that 
+had been installed with conda-forge, and reinstalled it with pip. Then I ran pyInstaller from that environment. 
+
+conda create --clone meterWatcher --name build_meterWatcher
+conda activate build_meterWatcher
+conda remove playwright --force
+pip install --force-reinstall --no-deps playwright    # Ingore any remaining metadata from the conda-forge installation
+set PLAYWRIGHT_BROWSERS_PATH=0       # Ensures that chromium is installed in the local site-packages foler, rather than the default shared location ("%USERPROFILE%\AppData\Local\ms-playwright\")
+playwright install chromium
+pyinstaller meterWatcher.py
+
+To clear up space:
+conda deactivate
+conda env remove --name build_meterWatcher
 
 '''
 
